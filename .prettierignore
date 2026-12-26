@@ -1,0 +1,7 @@
+dist
+prototype
+klara-prototipo
+package-lock.json
+public/audio
+playwright-report
+test-results

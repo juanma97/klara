@@ -1,0 +1,77 @@
+.scene {
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  max-width: 760px;
+}
+.pad {
+  touch-action: none;
+}
+.drag {
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.5s;
+}
+.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.hog {
+  transition: transform 0.9s ease-in-out;
+  pointer-events: none;
+}
+.options,
+.words {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+}
+.options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.option {
+  background: var(--paper);
+  border-radius: 22px;
+  padding: 12px 6px;
+  font-weight: 700;
+  font-size: 22px;
+  transition:
+    opacity 0.8s,
+    box-shadow 0.8s;
+}
+.option svg {
+  width: 100%;
+  height: auto;
+  max-height: min(170px, 30dvh);
+}
+.wrong {
+  opacity: 0.35;
+}
+.right {
+  box-shadow: 0 0 0 7px var(--star);
+}
+.picture {
+  width: 100%;
+  height: min(22dvh, 200px);
+}
+.word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+  border-radius: 22px;
+  padding: 4px 22px;
+  font-weight: 700;
+  font-size: clamp(22px, min(7vw, 5dvh), 34px);
+}
+.word small {
+  font-size: 16px;
+  font-weight: 400;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .picture {
+    display: none;
+  }
+}

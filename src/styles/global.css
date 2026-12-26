@@ -1,0 +1,142 @@
+/* Paisaje de atardecer en calma: una sola paleta, movimiento lento, sin marcadores */
+:root {
+  color-scheme: light;
+  --ink: #2b2a3d;
+  --paper: #fbf1e2;
+  --sand: #eadcc6;
+  --star: #f7dc8c;
+  --sky: #56639c;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font:
+    18px/1.45 Andika,
+    'Trebuchet MS',
+    sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  min-height: 48px;
+  min-width: 48px;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+}
+svg g[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+svg g[role='button']:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 2px;
+}
+h1,
+p {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+.fade {
+  animation: fade 0.9s ease both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Personajes: la boca solo se mueve mientras suena la voz */
+.mouth {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.35);
+}
+[data-talking='true'] .mouth {
+  opacity: 1;
+  animation: mouth 0.42s ease-in-out infinite alternate;
+}
+[data-talking='true'] .smile {
+  opacity: 0;
+}
+@keyframes mouth {
+  to {
+    transform: scaleY(1.15);
+  }
+}
+.who {
+  transition: transform 1.6s ease-in-out;
+}
+.bob {
+  animation: bob 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+.turn {
+  animation: turn 60s linear infinite;
+  transform-origin: 200px 150px;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sail {
+  animation: sail 7s ease-in-out both;
+}
+@keyframes sail {
+  from {
+    transform: translateX(-90px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

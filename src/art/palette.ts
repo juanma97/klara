@@ -1,0 +1,6 @@
+export const STAR = '#f7dc8c'
+export const NIGHT = '#34406f'
+export const GRASS = '#66805a'
+export const FLOOR = '#c9ad86'
+export const RED = '#cf5f4c'
+export const YELLOW = '#f0c654'

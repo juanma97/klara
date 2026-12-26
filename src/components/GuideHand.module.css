@@ -1,0 +1,24 @@
+.hand {
+  animation: guide 3.2s ease-in-out infinite;
+  pointer-events: none;
+  transform: translate(var(--a), var(--b));
+}
+@keyframes guide {
+  0%,
+  15% {
+    transform: translate(var(--a), var(--b));
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+    transform: translate(var(--a), var(--b));
+  }
+  80% {
+    opacity: 0.9;
+    transform: translate(var(--c), var(--d));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--c), var(--d));
+  }
+}
