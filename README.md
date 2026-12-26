@@ -58,9 +58,6 @@ voz es un audio grabado: si cambias una frase de `spoken`, cambia también su MP
 Cada frase es `public/audio/<clave>.mp3`, con la misma clave que en `hr.ts`. Para poner una
 grabación familiar, sustituye el MP3 (mismo nombre) y despliega.
 
-`npm run audio` regenera todos los MP3 desde `prototype/audio.js` y **sobrescribe** tus
-grabaciones.
-
 ## Añadir un paso o un mundo
 
 Cada mundo es una lista de pasos en `src/worlds/<mundo>/config.ts`; los mundos se ordenan en
@@ -75,8 +72,12 @@ paso nuevo es un archivo en `src/steps/` registrado en `src/steps/registry.ts`.
 - La IP nunca se guarda en claro, solo un HMAC con `LIMIT_SECRET` que caduca a las 24 horas.
 - Sin conexión, la app sigue contando en local; al volver, manda el servidor.
 
-## Voces y música
+## Voces, música y cuentos
 
-Las voces son sintéticas, creadas con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)
-(licencia OpenRAIL-M). La melodía de la nana es la tradicional francesa del siglo XVIII, de dominio
-público. Personajes, cuentos, dibujos y letra son originales.
+Las voces son sintéticas, generadas con ElevenLabs (modelo Eleven v4) a partir de dos voces
+infantiles de su librería: **Suhana** (niña) para las estrellas y la portada, y **Piku** (niño) para
+el erizo y el profesor. La melodía de la nana es la tradicional francesa del siglo XVIII, de dominio
+público.
+
+El mundo del erizo cuenta con palabras propias _Ježeva kućica_, de Branko Ćopić; no reproduce sus
+versos ni sus ilustraciones. El resto de personajes, cuentos, dibujos y letra son originales.

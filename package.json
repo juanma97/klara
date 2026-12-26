@@ -14,8 +14,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "audio": "node scripts/extract-audio.mjs"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/andika": "^6.0.0",

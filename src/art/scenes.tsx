@@ -1,6 +1,6 @@
 /** Fondos de las escenas de los cuentos, en un lienzo de 400 × 360. */
-import { Ant, Owl, Snail } from './animals'
-import { Apple, Leaf, Stone } from './items'
+import { Ant } from './animals'
+import { Leaf, Stone } from './items'
 import { GRASS, NIGHT, STAR } from './palette'
 import { At, Ground, House, StarShape, TinyStars, Tree } from './shapes'
 
@@ -30,27 +30,6 @@ const Boat = ({ x }: { x: number }) => (
     </g>
   </At>
 )
-
-const LEAVES = [
-  [60, 70],
-  [150, 50],
-  [250, 90],
-  [340, 60],
-  [320, 150],
-  [50, 170],
-  [210, 150],
-]
-
-const Leaves = () =>
-  LEAVES.map(([x, y], i) => (
-    <At key={x} x={x} y={y} s={0.9}>
-      <path
-        d="M-18 0Q0-20 20 0Q0 18-18 0Z"
-        fill={i % 2 ? '#b8604f' : '#f0c654'}
-        transform={`rotate(${i * 40})`}
-      />
-    </At>
-  ))
 
 const Ants = ({ x, y = 292, k = 0.75 }: { x: number; y?: number; k?: number }) =>
   [0, 1, 2].map((i) => (
@@ -161,71 +140,6 @@ export const Z8 = () => (
     {night}
   </>
 )
-
-export const H1 = () => (
-  <>
-    <Tree x={40} y={250} s={1.3} />
-    <Tree x={370} y={255} s={1.2} />
-    {grass}
-  </>
-)
-
-export const H2 = () => (
-  <>
-    <Tree x={50} y={240} s={1.5} />
-    <path
-      d="M20 90q60-40 110 0t110 0M90 150q50-30 90 0t90 0"
-      stroke="#fff"
-      opacity=".6"
-      strokeWidth="6"
-      fill="none"
-      strokeLinecap="round"
-    />
-    {grass}
-  </>
-)
-
-export const H3 = () => (
-  <>
-    <Tree x={340} y={240} s={1.5} fill="#8a7a55" />
-    {grass}
-    <Leaves />
-  </>
-)
-
-export const H4 = () => (
-  <>
-    {grass}
-    <At x={300} y={285}>
-      <Apple />
-    </At>
-    <Leaves />
-  </>
-)
-
-export const H5 = () => (
-  <>
-    {grass}
-    <Snail />
-  </>
-)
-
-export const H6 = () => (
-  <>
-    {grass}
-    <Owl />
-  </>
-)
-
-export const H7 = () => (
-  <>
-    <Tree x={60} y={250} s={1.2} />
-    <Tree x={350} y={250} s={1.4} />
-    {grass}
-  </>
-)
-
-export const H8 = () => grass
 
 export const R1 = () => (
   <>

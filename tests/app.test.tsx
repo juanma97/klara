@@ -1,6 +1,5 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { hedgehog } from '../src/worlds/hedgehog/config'
 import { advance, button, NOW, openWorld, renderApp, said, skip, status, tap } from './helpers'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -57,7 +56,7 @@ describe('fin del tiempo', () => {
     await openWorld(/Ježić/)
     locked = true
     await advance(6000)
-    expect(said()).toContain('Ja sam ježić Mrvica')
+    expect(said()).toContain('Ja sam Ježurka Ježić')
     voice.finish()
     expect(said()).toContain('Sutra je novi dan za igru!')
     expect(voice.played.at(-1)).toBe('bye')
@@ -126,17 +125,33 @@ describe('unir puntos', () => {
   })
 })
 
-describe('mapa del erizo', () => {
-  it('desde todos los lugares hay un camino hasta la casita', () => {
-    const map = hedgehog.steps.find((step) => step.kind === 'path')!
-    const reached = new Set([map.goal])
-    for (let i = 0; i < map.places.length; i++) {
-      for (const [a, b] of map.links) {
-        if (reached.has(a)) reached.add(b)
-        if (reached.has(b)) reached.add(a)
-      }
+describe('camino del erizo', () => {
+  it('solo deja ir a la parada siguiente y felicita al llegar a casa', async () => {
+    const { voice } = await renderApp()
+    await openWorld(/Ježurka/)
+    await skip(8) // tres escenas, las púas y cuatro escenas
+    expect(screen.queryByRole('button', { name: 'Kućica' })).toBeNull()
+    for (const stop of ['Most', 'Vuk', 'Cvijeće', 'Medvjed', 'Gljiva', 'Kućica']) {
+      voice.finish(3)
+      tap(stop)
+      await advance(1)
     }
-    expect(reached.size).toBe(map.places.length)
+    expect(said()).toBe('Bravo, Klara! Stigli smo! Ovo je moja kućica!')
+  })
+})
+
+describe('arrastrar', () => {
+  it('tocar un objeto sin moverlo también lo coloca', async () => {
+    await renderApp()
+    await openWorld(/Profesor/)
+    await skip(11) // cuento y preguntas
+    // jsdom no calcula la geometría del SVG: se usan las coordenadas tal cual.
+    Object.assign(SVGElement.prototype, { getScreenCTM: () => null })
+    const apple = button('Jabuka')
+    fireEvent.pointerDown(apple, { pointerId: 1, clientX: 60, clientY: 55 })
+    fireEvent.pointerUp(apple, { pointerId: 1, clientX: 62, clientY: 56 })
+    await advance(1)
+    expect(said()).toBe('Jabuka pluta.')
   })
 })
 
@@ -171,11 +186,11 @@ describe('cuentos', () => {
   it('cada escena avanza 1,1 s después de la frase y la última espera', async () => {
     const { voice } = await renderApp()
     await openWorld(/Ježić/)
-    for (let scene = 1; scene <= 8; scene++) {
+    for (let scene = 1; scene <= 3; scene++) {
       expect(voice.played.at(-1)).toBe(`h${scene}`)
       voice.finish()
       await advance(1200)
     }
-    expect(voice.played.at(-1)).toBe('h8')
+    expect(voice.played.at(-1)).toBe('h3')
   })
 })
