@@ -1,25 +1,3 @@
-export const Snail = () => (
-  <>
-    <path
-      d="M235 296h110q20-4 18-30l-4-34"
-      stroke="#e3c39a"
-      strokeWidth="24"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path d="M354 222l-6-22M364 222l8-20" stroke="#e3c39a" strokeWidth="5" strokeLinecap="round" />
-    <circle cx="363" cy="232" r="4" fill="#2b2a3d" />
-    <circle cx="285" cy="242" r="46" fill="#b8604f" />
-    <path
-      d="M285 236a12 12 0 11-12 14a24 24 0 1136 12"
-      stroke="#f1cfa4"
-      strokeWidth="7"
-      fill="none"
-      strokeLinecap="round"
-    />
-  </>
-)
-
 export const Owl = ({ branch = true }: { branch?: boolean }) => (
   <>
     {branch && <path d="M600 170H250" stroke="#7a5a48" strokeWidth="16" strokeLinecap="round" />}

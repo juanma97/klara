@@ -4,6 +4,7 @@ import { isNear, useDrag } from '../hooks/useDrag'
 import type { ConfigOf } from '../worlds/types'
 import { Draggable } from './Draggable'
 import { Scene } from './Scene'
+import styles from './steps.module.css'
 import type { StepDefinition, StepViewProps } from './types'
 
 interface State {
@@ -17,6 +18,10 @@ function View({ config, state, act }: StepViewProps<ConfigOf<'experiment'>, Stat
     onDrop: (id, point) => {
       if (isNear(point, target, target.radius)) act(id)
     },
+    onTap: (id) => {
+      setTried(true)
+      act(id)
+    },
   })
   // En orden fijo solo se ofrece el objeto que toca.
   const waiting = items.filter((item, i) =>
@@ -24,7 +29,7 @@ function View({ config, state, act }: StepViewProps<ConfigOf<'experiment'>, Stat
   )
   const first = waiting[0]
   return (
-    <Scene {...svgHandlers}>
+    <Scene className={styles.pad} {...svgHandlers}>
       <Backdrop done={state.done} />
       {waiting.map((item) => (
         <Draggable

@@ -23,6 +23,8 @@ export interface Drawing {
 export interface Place extends Point {
   Art: ComponentType
   label: string
+  /** Quien espera en este lugar y sigue al erizo desde que llega. */
+  Friend?: ComponentType
 }
 
 export interface QuizQuestion {
@@ -51,8 +53,15 @@ export type StepConfig =
   | { kind: 'story'; Character: ComponentType; scenes: StoryScene[] }
   | { kind: 'count'; stars: [number, number][] }
   | { kind: 'join'; drawings: Drawing[] }
-  | { kind: 'path'; places: Place[]; links: [number, number][]; goal: number }
-  | { kind: 'spines'; groups: number; target: Point & { radius: number } }
+  | {
+      kind: 'path'
+      /** Camino dibujado y sus paradas, en orden: la primera es la salida, la última la casa. */
+      trail: string
+      places: Place[]
+      /** Acompaña desde la salida. */
+      Companion: ComponentType
+    }
+  | { kind: 'spines'; groups: number }
   | { kind: 'quiz'; questions: QuizQuestion[] }
   | { kind: 'experiment'; experiment: Experiment }
   | {

@@ -1,14 +1,13 @@
-import { useState } from 'react'
 import { GRASS } from '../art/palette'
 import { SpineBunch } from '../art/places'
 import { At, Ground } from '../art/shapes'
 import { Hedgehog } from '../characters/Hedgehog'
 import { GuideHand } from '../components/GuideHand'
 import { ui, type ClipKey } from '../content/hr'
-import { isNear, useDrag } from '../hooks/useDrag'
 import type { ConfigOf } from '../worlds/types'
-import { Draggable } from './Draggable'
+import { Hit } from './Hit'
 import { Scene } from './Scene'
+import styles from './steps.module.css'
 import type { StepDefinition, StepViewProps } from './types'
 
 interface State {
@@ -18,35 +17,41 @@ interface State {
 const home = (i: number) => ({ x: 45 + i * 78, y: 318 })
 
 function View({ config, state, act }: StepViewProps<ConfigOf<'spines'>, State>) {
-  const [tried, setTried] = useState(false)
-  const { dragged, start, svgHandlers } = useDrag({
-    onDrop: (id, point) => {
-      if (isNear(point, config.target, config.target.radius)) act(id)
-    },
-  })
-  const waiting = [...Array(config.groups).keys()].filter((i) => !state.placed.includes(i))
   return (
-    <Scene {...svgHandlers}>
+    <Scene>
       <Ground fill={GRASS} />
       <At x={35} y={25} s={1.65}>
         <Hedgehog spines={state.placed.flatMap((i) => [2 * i, 2 * i + 1])} />
       </At>
-      {waiting.map((i) => (
-        <Draggable
-          key={i}
-          label={ui.spine(i + 1)}
-          home={home(i)}
-          at={dragged?.id === String(i) ? dragged : null}
-          onStart={(event) => {
-            setTried(true)
-            start(String(i), event)
-          }}
-          onPlace={() => act(String(i))}
-        >
-          <SpineBunch />
-        </Draggable>
-      ))}
-      {!tried && state.placed.length === 0 && <GuideHand from={home(0)} to={{ x: 95, y: 120 }} />}
+      {[...Array(config.groups).keys()].map((i) => {
+        const placed = state.placed.includes(i)
+        // Al tocarlo, el mechón vuela hasta el lomo y desaparece.
+        const { x, y } = placed ? { x: 185, y: 110 } : home(i)
+        const bunch = (
+          <>
+            <circle r="39" fill="#fff" opacity=".28" />
+            <SpineBunch />
+          </>
+        )
+        return (
+          <g
+            key={i}
+            className={placed ? styles.flown : styles.fly}
+            style={{ transform: `translate(${x}px, ${y}px)` }}
+          >
+            {placed ? (
+              bunch
+            ) : (
+              <Hit label={ui.spine(i + 1)} onActivate={() => act(String(i))}>
+                {bunch}
+              </Hit>
+            )}
+          </g>
+        )
+      })}
+      {state.placed.length === 0 && (
+        <GuideHand from={{ x: home(0).x, y: home(0).y + 25 }} to={home(0)} />
+      )}
     </Scene>
   )
 }

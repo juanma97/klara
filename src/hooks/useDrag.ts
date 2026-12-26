@@ -18,23 +18,29 @@ export const isNear = (a: Point, b: Point, radius: number) =>
 
 interface Options {
   onDrop: (id: string, point: Point) => void
+  /** Tocar sin arrastrar: para quien todavía no sabe arrastrar. */
+  onTap: (id: string) => void
 }
 
 /**
  * Arrastre con Pointer Events sobre un SVG. Un dedo cada vez: los demás se ignoran.
  * El puntero lo captura el <svg>, así React puede reordenar los objetos sin perderlo.
  */
-export function useDrag({ onDrop }: Options) {
-  const pointer = useRef<{ id: string; pointerId: number } | null>(null)
+/** Menos que esto (en unidades del dibujo) es un toque, no un arrastre. */
+const TAP_DISTANCE = 16
+
+export function useDrag({ onDrop, onTap }: Options) {
+  const pointer = useRef<{ id: string; pointerId: number; from: Point } | null>(null)
   const [dragged, setDragged] = useState<({ id: string } & Point) | null>(null)
 
   const start = (id: string, event: ReactPointerEvent<SVGElement>) => {
     if (pointer.current) return
     const svg = event.currentTarget.ownerSVGElement
     if (!svg) return
-    pointer.current = { id, pointerId: event.pointerId }
+    const from = toSvgPoint(svg, event.clientX, event.clientY)
+    pointer.current = { id, pointerId: event.pointerId, from }
     svg.setPointerCapture?.(event.pointerId)
-    setDragged({ id, ...toSvgPoint(svg, event.clientX, event.clientY) })
+    setDragged({ id, ...from })
   }
 
   const move = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -48,9 +54,10 @@ export function useDrag({ onDrop }: Options) {
     if (active?.pointerId !== event.pointerId) return
     pointer.current = null
     setDragged(null)
-    if (!cancelled) {
-      onDrop(active.id, toSvgPoint(event.currentTarget, event.clientX, event.clientY))
-    }
+    if (cancelled) return
+    const point = toSvgPoint(event.currentTarget, event.clientX, event.clientY)
+    if (isNear(point, active.from, TAP_DISTANCE)) onTap(active.id)
+    else onDrop(active.id, point)
   }
 
   return {
