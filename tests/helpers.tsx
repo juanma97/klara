@@ -35,6 +35,8 @@ export const status = (over: Partial<LimitStatus> = {}): LimitStatus => ({
   ...over,
 })
 
+let narrator: FakeMedia
+
 export const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
 
 export async function renderApp(reply: () => LimitStatus = status) {
@@ -50,6 +52,7 @@ export async function renderApp(reply: () => LimitStatus = status) {
   )
   const voice = new FakeMedia()
   const fx = new FakeMedia()
+  narrator = voice
   const view = render(<App player={new AudioPlayer(voice, fx)} />)
   await advance(10)
   return { voice, fx, ...view }
@@ -63,10 +66,11 @@ export async function openWorld(name: RegExp) {
   await advance(10)
 }
 
-/** Pulsa «Dalje» las veces indicadas, esperando a que se active. */
+/** Pulsa «Dalje» las veces indicadas, dejando que se cuente cada fragmento. */
 export async function skip(times: number) {
   for (let i = 0; i < times; i++) {
     await advance(1900)
+    if (button('Dalje').hasAttribute('disabled')) narrator.finish()
     tap('Dalje')
   }
 }

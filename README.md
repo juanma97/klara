@@ -79,5 +79,5 @@ infantiles de su librería: **Suhana** (niña) para las estrellas y la portada, 
 el erizo y el profesor. La melodía de la nana es la tradicional francesa del siglo XVIII, de dominio
 público.
 
-El mundo del erizo cuenta con palabras propias _Ježeva kućica_, de Branko Ćopić; no reproduce sus
+El mundo «Ježeva kućica» cuenta con palabras propias _Ježeva kućica_, de Branko Ćopić; no reproduce sus
 versos ni sus ilustraciones. El resto de personajes, cuentos, dibujos y letra son originales.

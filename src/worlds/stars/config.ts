@@ -1,5 +1,6 @@
 import { BoatParts, FishParts, HeartShine, Kite, LittleHouse } from '../../art/drawings'
 import { StarCover, StarEnding } from '../../art/endings'
+import * as game from '../../art/games'
 import { Z1, Z2, Z3, Z5, Z6, Z7, Z8 } from '../../art/scenes'
 import { StarWord } from '../../art/words'
 import { Star } from '../../characters/Star'
@@ -39,10 +40,52 @@ export const stars: World = {
       scenes: [
         { text: 'z1', who: who(200, 170, 1.25), Background: Z1 },
         { text: 'z2', who: who(90, 190, 0.9), Background: Z2 },
+      ],
+    },
+    {
+      kind: 'tap',
+      intro: 'g1',
+      done: 'g1_ok',
+      label: ui.taps.cloud,
+      spots: [
+        { x: 75, y: 90 },
+        { x: 210, y: 55 },
+        { x: 325, y: 115 },
+        { x: 115, y: 220 },
+        { x: 280, y: 235 },
+      ],
+      Backdrop: game.SkyBackdrop,
+      Item: game.Cloud,
+      After: game.Shining,
+    },
+    {
+      kind: 'story',
+      Character: Star,
+      scenes: [
         { text: 'z3', who: who(200, 150, 0.6), Background: Z3 },
         { text: 'z4', who: who(200, 160, 1.15), Background: Z1 },
         { text: 'z5', who: who(330, 60, 0.4), Background: Z5 },
         { text: 'z6', who: who(290, 90, 0.75), Background: Z6 },
+      ],
+    },
+    {
+      kind: 'tap',
+      intro: 'g2',
+      done: 'g2_ok',
+      label: ui.taps.lamp,
+      spots: [
+        { x: 190, y: 260 },
+        { x: 265, y: 215 },
+        { x: 345, y: 165 },
+      ],
+      Backdrop: game.HarbourBackdrop,
+      Item: game.LampOff,
+      After: game.LampOn,
+    },
+    {
+      kind: 'story',
+      Character: Star,
+      scenes: [
         { text: 'z7', who: who(120, 80, 0.6), Background: Z7 },
         { text: 'z8', who: who(200, 170, 1.25), Background: Z8 },
       ],

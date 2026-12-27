@@ -27,11 +27,12 @@ function View({ config, state }: StepViewProps<ConfigOf<'story'>, State>) {
 }
 
 export const story: StepDefinition<ConfigOf<'story'>, State> = {
-  init: () => ({ scene: 0 }),
+  init: ({ scenes }, _, fromEnd) => ({ scene: fromEnd ? scenes.length - 1 : 0 }),
   say: ({ scene }, { scenes }) => [scenes[scene].text],
   next: ({ scene }, { scenes }) =>
     scene < scenes.length - 1 ? { state: { scene: scene + 1 }, voice: 'say' } : null,
-  autoAdvance: ({ scene }, { scenes }) => scene < scenes.length - 1,
+  back: ({ scene }) => (scene > 0 ? { state: { scene: scene - 1 }, voice: 'say' } : null),
+  fragment: ({ scene }) => scene,
   clips: ({ scenes }) => scenes.map((s) => s.text),
   View,
 }

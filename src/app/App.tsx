@@ -14,7 +14,7 @@ const GRACE_MS = 15_000
 export function App({ player: given }: { player?: AudioPlayer }) {
   const [player] = useState(() => given ?? new AudioPlayer())
   const audio = useAudio(player)
-  const { session, send, open, next } = useStory(player)
+  const { session, send, open, next, back, waiting } = useStory(player)
   const visible = useVisible()
   const inWorld = session.world !== null
   const timeUp = session.phase === 'timeUp'
@@ -55,6 +55,8 @@ export function App({ player: given }: { player?: AudioPlayer }) {
       onBack={() => send({ type: 'home' })}
       onAct={whileTimeLasts((action: string) => send({ type: 'act', action }))}
       onNext={whileTimeLasts(next)}
+      onPrevious={whileTimeLasts(back)}
+      waiting={waiting}
       onListen={whileTimeLasts(() => send({ type: 'listen' }))}
     />
   )

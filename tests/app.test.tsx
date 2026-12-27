@@ -1,5 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { advance, button, NOW, openWorld, renderApp, said, skip, status, tap } from './helpers'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -53,7 +53,7 @@ describe('fin del tiempo', () => {
     const { voice } = await renderApp(() =>
       locked ? lockedStatus() : status({ usedSeconds: 595 }),
     )
-    await openWorld(/Ježić/)
+    await openWorld(/Ježeva/)
     locked = true
     await advance(6000)
     expect(said()).toContain('Ja sam Ježurka Ježić')
@@ -70,7 +70,7 @@ describe('fin del tiempo', () => {
     const { voice } = await renderApp(() =>
       locked ? lockedStatus() : status({ usedSeconds: 599 }),
     )
-    await openWorld(/Ježić/)
+    await openWorld(/Ježeva/)
     locked = true
     await advance(2500)
     await advance(13_000)
@@ -84,7 +84,7 @@ describe('contar hasta 10', () => {
   it('no cuenta dos veces una estrella y felicita solo al final', async () => {
     const { voice } = await renderApp()
     await openWorld(/Zvijezde/)
-    await skip(9)
+    await skip(11)
     const stars = screen.getAllByRole('button', { name: 'Zvijezda' })
     expect(stars).toHaveLength(10)
     for (const [i, star] of stars.entries()) {
@@ -107,7 +107,7 @@ describe('contar hasta 10', () => {
 describe('unir puntos', () => {
   async function playOnce() {
     await openWorld(/Zvijezde/)
-    await skip(10)
+    await skip(12)
     const points = screen.getAllByRole('button', { name: /^Zvijezda \d$/ })
     for (const point of [...points.slice(1), points[0]]) {
       point.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -128,15 +128,15 @@ describe('unir puntos', () => {
 describe('camino del erizo', () => {
   it('solo deja ir a la parada siguiente y felicita al llegar a casa', async () => {
     const { voice } = await renderApp()
-    await openWorld(/Ježurka/)
-    await skip(8) // tres escenas, las púas y cuatro escenas
+    await openWorld(/Ježeva/)
+    await skip(9) // cuento, púas, cuento, comida y cuento
     expect(screen.queryByRole('button', { name: 'Kućica' })).toBeNull()
-    for (const stop of ['Most', 'Vuk', 'Cvijeće', 'Medvjed', 'Gljiva', 'Kućica']) {
+    for (const stop of ['Most', 'Vuk', 'Cvijeće', 'Medvjed', 'Grm bobica', 'Kućica']) {
       voice.finish(3)
       tap(stop)
       await advance(1)
     }
-    expect(said()).toBe('Bravo, Klara! Stigli smo! Ovo je moja kućica!')
+    expect(said()).toBe('Bravo, Klara! Stigli smo! Ovo je moja kućica pod starim drvetom!')
   })
 })
 
@@ -144,7 +144,7 @@ describe('arrastrar', () => {
   it('tocar un objeto sin moverlo también lo coloca', async () => {
     await renderApp()
     await openWorld(/Profesor/)
-    await skip(11) // cuento y preguntas
+    await skip(13) // cuento, juegos y preguntas
     // jsdom no calcula la geometría del SVG: se usan las coordenadas tal cual.
     Object.assign(SVGElement.prototype, { getScreenCTM: () => null })
     const apple = button('Jabuka')
@@ -159,7 +159,7 @@ describe('preguntas', () => {
   it('fallar no castiga y «Bravo» solo suena al acertar', async () => {
     const { voice } = await renderApp()
     await openWorld(/Profesor/)
-    await skip(8)
+    await skip(10)
     voice.played.length = 0
     tap('Sova')
     voice.finish()
@@ -183,14 +183,79 @@ describe('botón Dalje', () => {
 })
 
 describe('cuentos', () => {
-  it('cada escena avanza 1,1 s después de la frase y la última espera', async () => {
+  const next = () => button('Dalje').hasAttribute('disabled')
+  const previous = () => button('Natrag').hasAttribute('disabled')
+
+  it.each([/Zvijezde/, /Profesor/, /Ježeva/])(
+    '%s: «Dalje» espera a que termine cada fragmento y no avanza solo',
+    async (world) => {
+      const { voice } = await renderApp()
+      await openWorld(world)
+      if (world.source === 'Zvijezde') await skip(1) // la nana
+      for (let fragment = 0; fragment < 2; fragment++) {
+        const clip = voice.played.at(-1)
+        await advance(20_000)
+        expect(next()).toBe(true)
+        expect(voice.played.at(-1)).toBe(clip)
+        voice.finish()
+        expect(next()).toBe(false)
+        tap('Dalje')
+      }
+    },
+  )
+
+  it('«Natrag» vuelve al fragmento y al paso anterior', async () => {
     const { voice } = await renderApp()
-    await openWorld(/Ježić/)
-    for (let scene = 1; scene <= 3; scene++) {
-      expect(voice.played.at(-1)).toBe(`h${scene}`)
-      voice.finish()
-      await advance(1200)
-    }
+    await openWorld(/Ježeva/)
+    expect(previous()).toBe(true)
+    await skip(1)
+    expect(voice.played.at(-1)).toBe('h2')
+    tap('Natrag')
+    expect(voice.played.at(-1)).toBe('h1')
+    expect(next()).toBe(true)
+    await skip(3) // hasta las púas
+    expect(voice.played.at(-1)).toBe('spines')
+    tap('Natrag')
     expect(voice.played.at(-1)).toBe('h3')
+  })
+
+  it('desde la pantalla final se vuelve al último paso', async () => {
+    const { voice } = await renderApp()
+    await openWorld(/Ježeva/)
+    await skip(19)
+    expect(voice.played.at(-1)).toBe('end_j')
+    tap('Natrag')
+    expect(voice.played.at(-1)).toBe('word')
+  })
+
+  it('si se interrumpe al salir de la app, se vuelve a contar', async () => {
+    const { voice } = await renderApp()
+    await openWorld(/Ježeva/)
+    const hidden = vi.spyOn(document, 'hidden', 'get')
+    hidden.mockReturnValue(true)
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    voice.played.length = 0
+    hidden.mockReturnValue(false)
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    expect(voice.played).toEqual(['h1'])
+    voice.finish()
+    await advance(1900)
+    expect(next()).toBe(false)
+    hidden.mockRestore()
+  })
+})
+
+describe('juegos de tocar', () => {
+  it('felicita solo cuando se han tocado todas las cosas', async () => {
+    const { voice } = await renderApp()
+    await openWorld(/Ježeva/)
+    await skip(5) // cuento, púas y cuento
+    expect(voice.played.at(-1)).toBe('g5')
+    for (let i = 1; i <= 4; i++) {
+      expect(said()).not.toContain('Bravo')
+      tap(`Hrana ${i}`)
+      await advance(1)
+    }
+    expect(said()).toBe('Bravo, Klara! Mmm, sit sam. Hvala ti!')
   })
 })

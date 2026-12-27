@@ -12,7 +12,7 @@ test('mundo del erizo: cuento, púas, camino y bloqueo que sobrevive a la recarg
   await page.route('**/audio/*', (route) => route.abort())
   await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: /Ježurka Ježić/ }).click()
+  await page.getByRole('button', { name: /Ježeva kućica/ }).click()
 
   const next = page.getByRole('button', { name: 'Dalje' })
   const skip = async (times: number) => {
@@ -33,10 +33,17 @@ test('mundo del erizo: cuento, púas, camino y bloqueo que sobrevive a la recarg
     await expect(spine).toHaveCount(left - 1)
   }
   await expect(page.getByText('Bravo, Klara! Sada sam spreman!')).toBeVisible()
-  await skip(5)
+  await skip(2)
+
+  // Juego de la comida.
+  for (let i = 1; i <= 4; i++) {
+    await page.getByRole('button', { name: `Hrana ${i}` }).click()
+  }
+  await expect(page.getByText('Bravo, Klara! Mmm, sit sam.')).toBeVisible()
+  await skip(4)
 
   // Camino: una parada cada vez hasta casa.
-  for (const stop of ['Most', 'Vuk', 'Cvijeće', 'Medvjed', 'Gljiva', 'Kućica']) {
+  for (const stop of ['Most', 'Vuk', 'Cvijeće', 'Medvjed', 'Grm bobica', 'Kućica']) {
     await page.getByRole('button', { name: stop, exact: true }).click()
   }
   await expect(page.getByText('Bravo, Klara! Stigli smo!')).toBeVisible()
@@ -49,9 +56,12 @@ test('mundo del erizo: cuento, púas, camino y bloqueo que sobrevive a la recarg
     await page.request.get('/__test/advance?ms=15000')
     await beat('play')
   }
-  await page.clock.runFor(11_000)
-  await page.clock.runFor(16_000)
-  await expect(page.getByText('Sutra je novi dan za igru!')).toBeVisible()
+  // De segundo en segundo: el reloj simulado también adelanta el límite de cada petición,
+  // y un salto largo la cortaría antes de que el servidor responda.
+  await expect(async () => {
+    await page.clock.runFor(1_000)
+    await expect(page.getByText('Sutra je novi dan za igru!')).toBeVisible({ timeout: 200 })
+  }).toPass({ timeout: 30_000 })
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Vidimo se sutra, Klara' })).toBeVisible()

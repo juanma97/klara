@@ -4,6 +4,13 @@ const FLOWERS = [
   [0, -12, '#fbf1e2'],
   [22, 0, '#f0c654'],
 ] as const
+const BERRIES = [
+  [-16, -8],
+  [0, -16],
+  [14, -6],
+  [-6, 4],
+  [16, 8],
+]
 
 export const Meadow = () => (
   <path d="M-20 8v-14M0 8v-20M20 8v-12" stroke="#a9c07f" strokeWidth="6" strokeLinecap="round" />
@@ -17,12 +24,12 @@ export const Stump = () => (
   </>
 )
 
-export const Mushroom = () => (
+export const BerryBush = () => (
   <>
-    <path d="M-8 0h16l3 18h-22Z" fill="#fbf1e2" />
-    <path d="M-32 2Q-28-32 0-32T32 2Z" fill="#c65a48" />
-    <circle cx="-12" cy="-12" r="5" fill="#fff" />
-    <circle cx="10" cy="-18" r="5" fill="#fff" />
+    <ellipse cy="-4" rx="32" ry="24" fill="#567f45" />
+    {BERRIES.map(([x, y]) => (
+      <circle key={x} cx={x} cy={y} r="5" fill="#8a4a7a" />
+    ))}
   </>
 )
 

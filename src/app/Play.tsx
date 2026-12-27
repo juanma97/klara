@@ -3,12 +3,13 @@ import type { AudioSnapshot } from '../audio/player'
 import { Candle } from '../components/Candle'
 import { ListenButton } from '../components/ListenButton'
 import { NextButton } from '../components/NextButton'
+import { PreviousButton } from '../components/PreviousButton'
 import { StepBar } from '../components/StepBar'
 import { spoken } from '../content/hr'
 import { Goodbye } from '../steps/Goodbye'
 import { worlds } from '../worlds'
 import styles from './Play.module.css'
-import { currentStep, type Session } from './session'
+import { canGoBack, currentStep, type Session } from './session'
 
 interface Props {
   session: Session
@@ -19,6 +20,8 @@ interface Props {
   onBack: () => void
   onAct: (action: string) => void
   onNext: () => void
+  onPrevious: () => void
+  waiting: boolean
   onListen: () => void
 }
 
@@ -31,6 +34,8 @@ export function Play({
   onBack,
   onAct,
   onNext,
+  onPrevious,
+  waiting,
   onListen,
 }: Props) {
   const world = session.world!
@@ -71,8 +76,9 @@ export function Play({
             {caption ?? praise + spoken[session.line]}
           </p>
           <div className={styles.row}>
+            <PreviousButton disabled={!canGoBack(session)} onClick={onPrevious} />
             <ListenButton onClick={onListen} />
-            <NextButton key={session.screen} toHome={!inStep} onClick={onNext} />
+            <NextButton key={session.screen} toHome={!inStep} waiting={waiting} onClick={onNext} />
           </div>
         </div>
       </div>

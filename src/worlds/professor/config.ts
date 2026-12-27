@@ -1,5 +1,6 @@
 import { ProfessorCover, ProfessorEnding } from '../../art/endings'
 import { FloatScene, MagnetScene, MeltScene, PlantScene } from '../../art/experiments'
+import * as game from '../../art/games'
 import * as item from '../../art/items'
 import * as picture from '../../art/quiz'
 import { R1, R2, R3, R4, R5, R6, R7, R8 } from '../../art/scenes'
@@ -27,10 +28,51 @@ export const professor: World = {
       scenes: [
         { text: 'r1', who: who(200, 318, 1.1), Background: R1 },
         { text: 'r2', who: who(70, 312, 0.78), Background: R2 },
+      ],
+    },
+    {
+      kind: 'tap',
+      intro: 'g3',
+      done: 'g3_ok',
+      label: ui.taps.crumb,
+      spots: [
+        { x: 60, y: 90 },
+        { x: 150, y: 170 },
+        { x: 240, y: 80 },
+        { x: 330, y: 160 },
+      ],
+      to: { x: 160, y: 292 },
+      Backdrop: R2,
+      Item: game.Crumb,
+    },
+    {
+      kind: 'story',
+      Character: ProfessorInStory,
+      scenes: [
         { text: 'r3', who: who(70, 312, 0.78), Background: R3 },
         { text: 'r4', who: who(70, 312, 0.78), Background: R4 },
         { text: 'r5', who: who(70, 312, 0.78), Background: R5 },
         { text: 'r6', who: who(70, 312, 0.78), Background: R6 },
+      ],
+    },
+    {
+      kind: 'tap',
+      intro: 'g4',
+      done: 'g4_ok',
+      label: ui.taps.puff,
+      spots: [
+        { x: 60, y: 110 },
+        { x: 110, y: 210 },
+        { x: 200, y: 130 },
+      ],
+      to: { x: 275, y: 290 },
+      Backdrop: R6,
+      Item: game.Puff,
+    },
+    {
+      kind: 'story',
+      Character: ProfessorInStory,
+      scenes: [
         { text: 'r7', who: who(70, 312, 0.78), Background: R7 },
         { text: 'r8', who: who(200, 318, 1.1), Background: R8 },
       ],
