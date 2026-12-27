@@ -26,7 +26,6 @@ export const clipUrl = (key: ClipKey) => `/audio/${key}.mp3`
 export class AudioPlayer {
   private queue: ClipKey[] = []
   private done: (() => void) | null = null
-  private failed = false
   private token = 0
   private snapshot = IDLE
   private listeners = new Set<() => void>()
@@ -78,12 +77,14 @@ export class AudioPlayer {
       })
   }
 
-  /** Sustituye lo que suene por esta cola. `onDone` solo se llama si todo sonó. */
+  /**
+   * Sustituye lo que suene por esta cola. `onDone` se llama al acabarla, aunque algún audio
+   * haya fallado; no se llama si se interrumpe.
+   */
   play(keys: ClipKey[], onDone?: () => void) {
     this.stop()
     this.queue = [...keys]
     this.done = onDone ?? null
-    this.failed = false
     this.advance()
   }
 
@@ -96,20 +97,18 @@ export class AudioPlayer {
     const token = ++this.token
     const key = this.queue.shift()
     if (!key) {
-      const done = this.failed ? null : this.done
+      const done = this.done
       this.done = null
       this.emit(IDLE)
       done?.()
       this.settle()
       return
     }
-    const once = (failed: boolean) => {
-      if (token !== this.token) return
-      this.failed ||= failed
-      this.advance()
+    const once = () => {
+      if (token === this.token) this.advance()
     }
-    this.voice.onended = () => once(false)
-    this.voice.onerror = () => once(true)
+    this.voice.onended = () => once()
+    this.voice.onerror = () => once()
     this.voice.ontimeupdate = () => {
       if (token === this.token) this.emit({ clip: key, time: this.voice.currentTime })
     }
@@ -119,7 +118,7 @@ export class AudioPlayer {
       if (token !== this.token || error.name === 'AbortError') return
       // Sin permiso para sonar no tiene sentido seguir con la cola.
       if (error.name === 'NotAllowedError') this.queue = []
-      once(true)
+      once()
     })
   }
 

@@ -16,11 +16,11 @@
   flex: 1;
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
 }
 .dots i {
-  width: 14px;
-  height: 14px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #ffffff59;
 }
@@ -28,7 +28,7 @@
   background: #fff;
 }
 .dots .now {
-  width: 34px;
-  border-radius: 8px;
+  width: 24px;
+  border-radius: 6px;
   background: #fff;
 }

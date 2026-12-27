@@ -62,6 +62,18 @@ export type StepConfig =
       Companion: ComponentType
     }
   | { kind: 'spines'; groups: number }
+  | {
+      /** Juego de tocar: cada cosa vuela a `to`, o se transforma en `After`. */
+      kind: 'tap'
+      intro: TextKey
+      done: TextKey
+      label: string
+      spots: Point[]
+      Backdrop: ComponentType
+      Item: ComponentType
+      After?: ComponentType
+      to?: Point
+    }
   | { kind: 'quiz'; questions: QuizQuestion[] }
   | { kind: 'experiment'; experiment: Experiment }
   | {

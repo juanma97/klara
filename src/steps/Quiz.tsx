@@ -40,7 +40,7 @@ function View({ config, state, act }: StepViewProps<ConfigOf<'quiz'>, State>) {
 }
 
 export const quiz: StepDefinition<ConfigOf<'quiz'>, State> = {
-  init: () => start(0),
+  init: ({ questions }, _, fromEnd) => start(fromEnd ? questions.length - 1 : 0),
   say: ({ question, wrong, solved }, { questions }) => {
     if (solved) return ['yes']
     const { text } = questions[question]
@@ -59,6 +59,8 @@ export const quiz: StepDefinition<ConfigOf<'quiz'>, State> = {
     question < questions.length - 1
       ? { state: start(question + 1), voice: 'say', freshScreen: true }
       : null,
+  back: ({ question }) =>
+    question > 0 ? { state: start(question - 1), voice: 'say', freshScreen: true } : null,
   won: ({ solved }) => solved,
   clips: ({ questions }) => ['yes', 'no', ...questions.map((q) => q.text)],
   View,

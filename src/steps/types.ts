@@ -22,14 +22,18 @@ export interface Outcome<S> {
 export interface StepDefinition<C, S> {
   /** Dato externo (p. ej. qué dibujo toca), leído al entrar en el paso. */
   seed?: () => number
-  init: (config: C, seed: number) => S
+  /** `fromEnd`: se llega desde atrás, así que empieza por su última pantalla. */
+  init: (config: C, seed: number, fromEnd?: boolean) => S
   say: (state: S, config: C) => ClipKey[]
   act?: (state: S, config: C, action: string) => Outcome<S> | null
   /** «Dalje» dentro del paso; null significa pasar al siguiente paso. */
   next?: (state: S, config: C) => Outcome<S> | null
   /** Acierto o final: suena «Bravo, Klara!» antes de la frase de cierre. */
   won?: (state: S, config: C) => boolean
-  autoAdvance?: (state: S, config: C) => boolean
+  /** Volver dentro del paso; null significa ir al paso anterior. */
+  back?: (state: S, config: C) => Outcome<S> | null
+  /** Fragmento de cuento en pantalla: «Dalje» espera a que termine de contarse. */
+  fragment?: (state: S) => number
   caption?: (state: S, config: C, audio: AudioSnapshot) => string | null
   clips: (config: C) => ClipKey[]
   View: ComponentType<StepViewProps<C, S>>

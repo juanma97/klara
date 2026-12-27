@@ -22,6 +22,7 @@ export type SessionAction =
   | { type: 'open'; world: World; seed: number }
   | { type: 'act'; action: string }
   | { type: 'next'; seed: number }
+  | { type: 'back'; seed: number }
   | { type: 'listen' }
   | { type: 'timeUp' }
   | { type: 'home' }
@@ -72,10 +73,17 @@ function apply(session: Session, outcome: Outcome<unknown>): Session {
   return { ...next, cue: { id: session.cue.id + 1, clips, effect: outcome.effect } }
 }
 
-function enterStep(session: Session, stepIndex: number, seed: number): Session {
+function enterStep(session: Session, stepIndex: number, seed: number, fromEnd = false): Session {
   const config = session.world!.steps[stepIndex]
-  const step = definitionFor(config).init(config, seed)
+  const step = definitionFor(config).init(config, seed, fromEnd)
   return speak({ ...session, stepIndex, step, phase: 'step', screen: session.screen + 1 })
+}
+
+export function canGoBack(session: Session) {
+  if (!session.world || session.phase === 'timeUp') return false
+  if (session.phase === 'end' || session.stepIndex > 0) return true
+  const { config, definition } = currentStep(session)
+  return Boolean(definition.back?.(session.step, config))
 }
 
 export function sessionReducer(session: Session, action: SessionAction): Session {
@@ -103,6 +111,16 @@ export function sessionReducer(session: Session, action: SessionAction): Session
       const { config, definition } = currentStep(session)
       const outcome = definition.act?.(session.step, config, action.action)
       return outcome ? apply(session, outcome) : session
+    }
+    case 'back': {
+      if (!canGoBack(session)) return session
+      if (session.phase === 'end') {
+        return enterStep(session, session.world.steps.length - 1, action.seed, true)
+      }
+      const { config, definition } = currentStep(session)
+      const outcome = definition.back?.(session.step, config)
+      if (outcome) return apply(session, outcome)
+      return enterStep(session, session.stepIndex - 1, action.seed, true)
     }
     case 'next': {
       if (session.phase !== 'step') return home

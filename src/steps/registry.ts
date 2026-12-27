@@ -7,6 +7,7 @@ import { path } from './PathMap'
 import { quiz } from './Quiz'
 import { song } from './Song'
 import { story } from './Story'
+import { tap } from './Tap'
 import type { StepDefinition } from './types'
 import { word } from './Word'
 
@@ -19,6 +20,7 @@ const registry: { [K in StepKind]: StepDefinition<ConfigOf<K>, any> } = {
   join,
   path,
   spines,
+  tap,
   quiz,
   experiment,
   word,
