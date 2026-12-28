@@ -147,7 +147,6 @@ export const ui = {
   goHome: 'Na početak',
   listen: 'Slušaj',
   step: (current: number, total: number) => `Korak ${current} od ${total}`,
-  candle: (minutes: number) => `Još ${minutes} min`,
   playSong: 'Sviraj uspavanku',
   star: 'Zvijezda',
   starNumber: (n: number) => `Zvijezda ${n}`,

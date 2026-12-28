@@ -50,8 +50,6 @@ export function App({ player: given }: { player?: AudioPlayer }) {
       session={session}
       audio={audio.snapshot}
       talking={audio.speaking}
-      remaining={limit.remainingSeconds}
-      limit={limit.limitSeconds}
       onBack={() => send({ type: 'home' })}
       onAct={whileTimeLasts((action: string) => send({ type: 'act', action }))}
       onNext={whileTimeLasts(next)}

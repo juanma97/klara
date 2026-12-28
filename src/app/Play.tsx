@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
 import type { AudioSnapshot } from '../audio/player'
-import { Candle } from '../components/Candle'
 import { ListenButton } from '../components/ListenButton'
 import { NextButton } from '../components/NextButton'
 import { PreviousButton } from '../components/PreviousButton'
@@ -15,8 +14,6 @@ interface Props {
   session: Session
   audio: AudioSnapshot
   talking: boolean
-  remaining: number
-  limit: number
   onBack: () => void
   onAct: (action: string) => void
   onNext: () => void
@@ -29,8 +26,6 @@ export function Play({
   session,
   audio,
   talking,
-  remaining,
-  limit,
   onBack,
   onAct,
   onNext,
@@ -54,9 +49,7 @@ export function Play({
         current={session.stepIndex}
         finished={!inStep}
         onBack={onBack}
-      >
-        <Candle remaining={remaining} limit={limit} />
-      </StepBar>
+      />
       <div className={styles.stage} data-talking={talking}>
         {inStep ? (
           <definition.View

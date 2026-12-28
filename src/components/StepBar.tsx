@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { ui } from '../content/hr'
 import styles from './StepBar.module.css'
 
@@ -7,10 +6,9 @@ interface Props {
   current: number
   finished: boolean
   onBack: () => void
-  children: ReactNode
 }
 
-export function StepBar({ total, current, finished, onBack, children }: Props) {
+export function StepBar({ total, current, finished, onBack }: Props) {
   return (
     <div className={styles.bar}>
       <button type="button" className={styles.back} aria-label={ui.back} onClick={onBack}>
@@ -33,7 +31,6 @@ export function StepBar({ total, current, finished, onBack, children }: Props) {
           />
         ))}
       </div>
-      {children}
     </div>
   )
 }
