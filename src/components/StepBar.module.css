@@ -12,6 +12,12 @@
   padding: 11px;
   flex: none;
 }
+/* Hueco del ancho del botón de inicio: así los puntos quedan centrados. */
+.bar::after {
+  content: '';
+  width: 52px;
+  flex: none;
+}
 .dots {
   flex: 1;
   display: flex;
